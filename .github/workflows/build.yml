@@ -36,7 +36,7 @@ jobs:
           java -jar "$RUNNER_TEMP/APKEditor-1.4.9.jar" m -i "$KIT/signed" -o "$KIT/DrDriving-universal-unsigned.apk"
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 "$KIT/DrDriving-universal-unsigned.apk" "$KIT/DrDriving-universal.apk"
-          "$BT/apksigner" sign --ks "$KIT/mod.keystore" --ks-pass pass:drdriving-mod --key-alias mod --key-pass pass:drdriving-mod "$KIT/DrDriving-universal.apk"
+          "$BT/apksigner" sign --ks "$KIT/mod.keystore" --ks-pass pass:drdriving-mod --ks-key-alias mod --key-pass pass:drdriving-mod "$KIT/DrDriving-universal.apk"
           "$BT/apksigner" verify "$KIT/DrDriving-universal.apk"
       - uses: actions/upload-artifact@v4
         with:
