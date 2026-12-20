@@ -33,4 +33,6 @@ jobs:
         with:
           name: DrDriving-mod
           path: |
-            ${{ env.KIT }}/DrDriving-mod.apks
+            work/**/signed/*.apk
+            work/**/DrDriving-mod.apks
+          if-no-files-found: error
