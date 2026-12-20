@@ -29,10 +29,20 @@ jobs:
             $BT/apksigner verify signed/$n
           done
           cd signed && zip -0 ../DrDriving-mod.apks *.apk
+      - name: Merge splits into a universal APK
+        run: |
+          curl -fsSL https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar -o "$RUNNER_TEMP/APKEditor-1.4.9.jar"
+          echo "a9cd40df818845456be6d696de6110c89edf4b0a0580cb83438ed6b25a366e67  $RUNNER_TEMP/APKEditor-1.4.9.jar" | sha256sum --check
+          java -jar "$RUNNER_TEMP/APKEditor-1.4.9.jar" m -i "$KIT/signed" -o "$KIT/DrDriving-universal-unsigned.apk"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 "$KIT/DrDriving-universal-unsigned.apk" "$KIT/DrDriving-universal.apk"
+          "$BT/apksigner" sign --ks "$KIT/mod.keystore" --ks-pass pass:drdriving-mod --key-alias mod --key-pass pass:drdriving-mod "$KIT/DrDriving-universal.apk"
+          "$BT/apksigner" verify "$KIT/DrDriving-universal.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: DrDriving-mod
           path: |
+            work/**/DrDriving-universal.apk
             work/**/signed/*.apk
             work/**/DrDriving-mod.apks
           if-no-files-found: error
